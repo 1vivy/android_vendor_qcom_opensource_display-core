@@ -4376,7 +4376,7 @@ void HWDeviceDRM::DisplayEarlyWakeUp() {
 
 void HWDeviceDRM::SetPrivacyRegionsData(std::vector<PrivacyRegion> *privacy_regions) {
 #ifdef MAX_PRIVACY_LAYERS
-  DLOGI_IF(kTagDriverConfig, "Send %u privacy regions to drm", privacy_regions->size());
+  DLOGI_IF(kTagDriverConfig, "Send %zu privacy regions to drm", privacy_regions->size());
   sde_privacy privacy_list[privacy_regions->size()];
   for (size_t i = 0; i < privacy_regions->size(); i++) {
     PrivacyRegion region = privacy_regions->at(i);
