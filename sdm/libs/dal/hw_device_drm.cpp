@@ -1478,6 +1478,10 @@ DisplayError HWDeviceDRM::SetDisplayAttributes(uint32_t index) {
     return kErrorParameters;
   }
 
+  if (current_mode_index_ != index && oplus_adfr_min_fps_ > 0) {
+    SetOplusAdfrMinFps(0);
+  }
+
   SetDisplaySwitchMode(index);
   PopulateHWPanelInfo();
   UpdateMixerAttributes();
@@ -2220,6 +2224,14 @@ void HWDeviceDRM::SetupAtomic(Fence::ScopedRef &scoped_ref, HWLayersInfo *hw_lay
       mode = sde_drm::DRMQsyncMode::ONESHOT;
     }
     drm_atomic_intf_->Perform(DRMOps::CONNECTOR_SET_QSYNC_MODE, token_.conn_id, mode);
+    if (mode == sde_drm::DRMQsyncMode::NONE && oplus_adfr_min_fps_ > 0) {
+      SetOplusAdfrMinFps(0);
+    }
+  }
+
+  if (oplus_adfr_min_fps_dirty_) {
+    drm_atomic_intf_->Perform(DRMOps::CONNECTOR_SET_ADFR_MIN_FPS, token_.conn_id,
+                              oplus_adfr_min_fps_);
   }
 
   if (hw_layers_info->common_info->hw_avr_info.update.test(kUpdateAVRStepFlag)) {
@@ -2572,6 +2584,11 @@ DisplayError HWDeviceDRM::AtomicCommit(HWLayersInfo *hw_layers_info) {
     panel_compression_changed_ = 0;
     transfer_time_updated_ = 0;
     return kErrorHardware;
+  }
+
+  if (oplus_adfr_min_fps_dirty_) {
+    committed_oplus_adfr_min_fps_ = oplus_adfr_min_fps_;
+    oplus_adfr_min_fps_dirty_ = false;
   }
 
   DLOGD_IF(kTagDriverConfig, "RELEASE fence: fd: %s", Fence::GetStr(release_fence).c_str());
@@ -4315,7 +4332,7 @@ void HWDeviceDRM::HandleCwbTeardown(bool sync_teardown) {
 }
 
 DisplayError HWDeviceDRM::NotifyExpectedPresent(uint64_t expected_present_time,
-                                                uint32_t frame_interval_ns) {
+                                                 uint32_t frame_interval_ns) {
 #ifdef DRM_IOCTL_MSM_EARLY_EPT
   int ret = -1;
   struct drm_msm_display_early_ept early_ept_cfg = {};
@@ -4328,6 +4345,16 @@ DisplayError HWDeviceDRM::NotifyExpectedPresent(uint64_t expected_present_time,
     return kErrorHardware;
   }
 #endif
+  return kErrorNone;
+}
+
+DisplayError HWDeviceDRM::SetOplusAdfrMinFps(uint32_t min_fps) {
+  if (oplus_adfr_min_fps_ == min_fps) {
+    return kErrorNone;
+  }
+
+  oplus_adfr_min_fps_ = min_fps;
+  oplus_adfr_min_fps_dirty_ = oplus_adfr_min_fps_ != committed_oplus_adfr_min_fps_;
   return kErrorNone;
 }
 

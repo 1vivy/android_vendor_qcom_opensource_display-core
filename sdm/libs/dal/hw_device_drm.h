@@ -196,6 +196,7 @@ class HWDeviceDRM : public HWInterface {
   virtual uint32_t GetAVRStep(uint32_t config_index) { return 0; }
   virtual DisplayError NotifyExpectedPresent(uint64_t expected_present_time,
                                              uint32_t frame_interval_ns);
+  virtual DisplayError SetOplusAdfrMinFps(uint32_t min_fps);
   virtual bool IsVRRSupported() { return false; }
   virtual void DisplayEarlyWakeUp();
   virtual DisplayError setDriverCommitPath(DriverCommitPath path) { return kErrorNotSupported; }
@@ -347,6 +348,9 @@ class HWDeviceDRM : public HWInterface {
   sde_drm::DRMAtomicReqInterface *drm_atomic_intf_ = {};
   std::vector<HWDisplayAttributes> display_attributes_ = {};
   uint32_t current_mode_index_ = 0;
+  uint32_t oplus_adfr_min_fps_ = 0;
+  uint32_t committed_oplus_adfr_min_fps_ = 0;
+  bool oplus_adfr_min_fps_dirty_ = false;
   sde_drm::DRMConnectorInfo connector_info_ = {};
   bool first_cycle_ = true;
   bool first_null_cycle_ = true;
