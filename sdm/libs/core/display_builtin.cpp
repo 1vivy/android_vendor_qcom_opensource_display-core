@@ -3235,7 +3235,8 @@ DisplayError DisplayBuiltIn::SetActiveConfig(uint32_t index) {
   if (vrr_enabled_) {
     // Set VRR State
     avr_step_ = hw_intf_->GetAVRStep(index);
-    SetQSyncMode(avr_step_ ? kQSyncModeContinuous : kQSyncModeNone);
+    bool is_oplus_adfr_supported = IsOplusAdfrSupported(index);
+    SetQSyncMode((avr_step_ || is_oplus_adfr_supported) ? kQSyncModeContinuous : kQSyncModeNone);
     SetAVRStepState(avr_step_ != 0);
     SetAvrStepFpsState(index, avr_step_ != 0);
   }
@@ -4841,17 +4842,31 @@ DisplayError DisplayBuiltIn::SetVRRState(bool state) {
   uint32_t active_index = 0;
   dpu_core_mux_->GetActiveConfig(&active_index);
   avr_step_ = hw_intf_->GetAVRStep(active_index);
-  if (avr_step_ != 0) {
+  bool is_oplus_adfr_supported = IsOplusAdfrSupported(active_index);
+  if (avr_step_ != 0 || is_oplus_adfr_supported) {
     DLOGI("Set VRR state %d in config %d", state, active_index);
     SetQSyncMode(state ? kQSyncModeContinuous : kQSyncModeNone);
-    DisplayError error = SetAVRStepState(state);
-    if (error != kErrorNone) {
-      return error;
+    if (avr_step_ != 0) {
+      DisplayError error = SetAVRStepState(state);
+      if (error != kErrorNone) {
+        return error;
+      }
     }
   }
 
   vrr_enabled_ = state;
   return kErrorNone;
+}
+
+bool DisplayBuiltIn::IsOplusAdfrSupported(uint32_t config_index) {
+  DisplayClientContext client_ctx = {};
+  DisplayDeviceContext device_ctx;
+  if (dpu_core_mux_->GetDisplayAttributes(config_index, &device_ctx, &client_ctx) != kErrorNone) {
+    return false;
+  }
+
+  const auto &config = client_ctx.display_attributes;
+  return config.is_oplus_adfr_supported && config.qsync_min_fps > 0;
 }
 
 DisplayError DisplayBuiltIn::SetABCState(bool state) {

@@ -338,6 +338,7 @@ class DisplayBuiltIn : public DisplayBase,
   void UpdateDisplayModeParams();
   void HandleQsyncPostCommit();
   void UpdateQsyncConfig();
+  bool IsOplusAdfrSupported(uint32_t config_index);
   void SetVsyncStatus(bool enable);
   void SendBacklight();
   void SendDisplayConfigs();

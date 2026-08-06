@@ -144,6 +144,28 @@ using std::unordered_map;
 
 namespace sdm {
 
+static constexpr char kOplusAdfrModesProperty[] = "ro.vendor.display.oplus_adfr_modes";
+
+static bool IsOplusAdfrMode(uint32_t fps) {
+  char value[64] = {};
+  if (Debug::GetProperty(kOplusAdfrModesProperty, value) != 0) {
+    return false;
+  }
+
+  string mode;
+  stringstream modes(value);
+  while (getline(modes, mode, ',')) {
+    uint32_t configured_fps = 0;
+    char trailing = '\0';
+    stringstream parser(mode);
+    if ((parser >> configured_fps) && !(parser >> trailing) && configured_fps == fps) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
 std::unordered_map<uint32_t, std::atomic<uint32_t>> HWDeviceDRM::hw_dest_scaler_blocks_used_;
 std::atomic<uint32_t> HWDeviceDRM::hw_ai_scaler_blocks_used_(0);
 std::unordered_map<uint32_t, std::mutex> HWDeviceDRM::cwb_state_lock_;
@@ -1046,6 +1068,10 @@ DisplayError HWDeviceDRM::PopulateDisplayAttributes(uint32_t index) {
   display_attributes_[index].is_device_split = (display_attributes_[index].topology_num_split > 1);
   display_attributes_[index].allowed_mode_switch = connector_info_.modes[index].allowed_mode_switch;
   display_attributes_[index].avr_step = connector_info_.modes[index].avr_step_fps;
+  display_attributes_[index].qsync_min_fps = connector_info_.modes[index].qsync_min_fps;
+  display_attributes_[index].is_oplus_adfr_supported =
+      display_attributes_[index].qsync_min_fps > 0 &&
+      IsOplusAdfrMode(display_attributes_[index].fps);
   display_attributes_[index].early_ept_timeout = connector_info_.modes[index].early_ept_timeout;
   display_attributes_[index].is_virtual_config = connector_info_.modes[index].is_virtual_config;
   display_attributes_[index].parent_config_index = connector_info_.modes[index].parent_config_index;
@@ -1058,7 +1084,8 @@ DisplayError HWDeviceDRM::PopulateDisplayAttributes(uint32_t index) {
   DLOGI(
       "Display %d-%d attributes[%d]: WxH: %dx%d, DPI: %fx%f, FPS: %d, LM_SPLIT: %d, V_BACK_PORCH:"
       " %d, V_FRONT_PORCH: %d [RFI Adjusted : %s], V_PULSE_WIDTH: %d, V_TOTAL: %d, H_TOTAL: %d,"
-      " CLK: %dKHZ, TOPOLOGY: %d [SPLIT NUMBER: %d], HW_SPLIT: %d, AVR_STEP: %d",
+      " CLK: %dKHZ, TOPOLOGY: %d [SPLIT NUMBER: %d], HW_SPLIT: %d, AVR_STEP: %d,"
+      " QSYNC_MIN_FPS: %d, OPLUS_ADFR: %d",
       display_id_, disp_type_, index, display_attributes_[index].x_pixels,
       display_attributes_[index].y_pixels, display_attributes_[index].x_dpi,
       display_attributes_[index].y_dpi, display_attributes_[index].fps,
@@ -1067,7 +1094,8 @@ DisplayError HWDeviceDRM::PopulateDisplayAttributes(uint32_t index) {
       display_attributes_[index].v_pulse_width, display_attributes_[index].v_total,
       display_attributes_[index].h_total, display_attributes_[index].clock_khz,
       display_attributes_[index].topology, display_attributes_[index].topology_num_split,
-      mixer_attributes_.split_type, display_attributes_[index].avr_step);
+      mixer_attributes_.split_type, display_attributes_[index].avr_step,
+      display_attributes_[index].qsync_min_fps, display_attributes_[index].is_oplus_adfr_supported);
 
   return kErrorNone;
 }
