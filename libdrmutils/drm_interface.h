@@ -568,6 +568,12 @@ enum struct DRMOps {
    */
   CONNECTOR_SET_QSYNC_MODE,
   /*
+   * Op: Sets Oplus ADFR minimum FPS on connector
+   * Arg: uint32_t - Connector ID
+   *      uint32_t - Raw minimum FPS
+   */
+  CONNECTOR_SET_ADFR_MIN_FPS,
+  /*
    * Op: Sets topology control on this connector
    * Arg: uint32_t - Connector ID
    *      uint32_t - Topology control bit-mask

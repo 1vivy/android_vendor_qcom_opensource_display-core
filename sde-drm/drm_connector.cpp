@@ -1339,6 +1339,16 @@ void DRMConnector::Perform(DRMOps code, drmModeAtomicReq *req, va_list args) {
       DRM_LOGD("Connector %d: Setting Qsync mode %d", obj_id, qsync_mode);
     } break;
 
+    case DRMOps::CONNECTOR_SET_ADFR_MIN_FPS: {
+      if (!prop_mgr_.IsPropertyAvailable(DRMProperty::ADFR_MIN_FPS)) {
+        return;
+      }
+      uint32_t min_fps = va_arg(args, uint32_t);
+      drmModeAtomicAddProperty(req, obj_id, prop_mgr_.GetPropertyId(DRMProperty::ADFR_MIN_FPS),
+                               min_fps);
+      DRM_LOGD("Connector %d: Setting Oplus ADFR minimum FPS %d", obj_id, min_fps);
+    } break;
+
     case DRMOps::CONNECTOR_SET_AVR_STEP_STATE: {
       if (!prop_mgr_.IsPropertyAvailable(DRMProperty::AVR_STEP_STATE)) {
         return;
