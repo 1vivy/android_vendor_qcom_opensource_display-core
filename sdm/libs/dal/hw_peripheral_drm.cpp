@@ -1468,7 +1468,9 @@ uint32_t HWPeripheralDRM::GetAVRStep(uint32_t config_index) {
 
 bool HWPeripheralDRM::IsVRRSupported() {
   for (uint32_t i = 0; i < connector_info_.modes.size(); i++) {
-    if (connector_info_.modes[i].avr_step_fps > 0) {
+    if (connector_info_.modes[i].avr_step_fps > 0 ||
+        (display_attributes_[i].is_oplus_adfr_supported &&
+         display_attributes_[i].qsync_min_fps > 0)) {
       return true;
     }
   }
