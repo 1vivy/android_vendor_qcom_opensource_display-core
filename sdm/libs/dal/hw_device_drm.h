@@ -91,6 +91,9 @@ class HWDeviceDRM : public HWInterface {
   virtual DisplayError GetPanelBrightnessBasePath(std::string *base_path) const {
     return kErrorNotSupported;
   }
+  friend DisplayError GetOplusAdfrConfig(HWInterface *hw_intf, uint32_t config_index,
+                                         OplusAdfrConfig *config);
+  friend DisplayError SetOplusAdfrMinFps(HWInterface *hw_intf, uint32_t min_fps);
 
  protected:
   const int kEarlyPrefil = 40;
