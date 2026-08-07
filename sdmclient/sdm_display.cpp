@@ -3092,6 +3092,10 @@ SDMDisplay::GetDisplayConfigGroup(DisplayConfigGroupInfo variable_config) {
   return -1;
 }
 
+DisplayError SDMDisplay::GetOplusAdfrConfig(uint32_t config_index, OplusAdfrConfig *config) {
+  return sdm::GetOplusAdfrConfig(display_intf_, config_index, config);
+}
+
 bool SDMDisplay::IsModeSwitchAllowed(uint32_t config) {
   DisplayError error = kErrorNone;
   uint32_t allowed_mode_switch = 0;

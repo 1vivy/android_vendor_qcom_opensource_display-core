@@ -280,8 +280,6 @@ struct DisplayConfigGroupInfo {
   bool smart_panel = false;       //!< If the display config has smart panel.
   uint64_t allowed_mode_switch = 0;
   uint32_t avr_step = 0;  //!< AVR Step fps of the display panel.
-  uint32_t qsync_min_fps = 0;            //!< Minimum QSync fps supported by the display config.
-  bool is_oplus_adfr_supported = false;  //!< Explicit Oplus ADFR eligibility for this config.
   bool fsc_panel = false;       //!< If the display panel is fsd panel
   uint32_t num_fsc_fields = 0;  //!< Panel's fsc fields if panel is fsc panel
   bool allowed_vrr_mode_switch = false;
@@ -289,9 +287,8 @@ struct DisplayConfigGroupInfo {
   bool operator==(const DisplayConfigGroupInfo& info) const {
     return ((x_pixels == info.x_pixels) && (y_pixels == info.y_pixels) && (x_dpi == info.x_dpi) &&
             (y_dpi == info.y_dpi) && (is_yuv == info.is_yuv) && (smart_panel == info.smart_panel) &&
-            (avr_step == info.avr_step) && (qsync_min_fps == info.qsync_min_fps) &&
-            (is_oplus_adfr_supported == info.is_oplus_adfr_supported) &&
-            (fsc_panel == info.fsc_panel) && (num_fsc_fields == info.num_fsc_fields));
+            (avr_step == info.avr_step) && (fsc_panel == info.fsc_panel) &&
+            (num_fsc_fields == info.num_fsc_fields));
   }
 };
 
@@ -308,10 +305,16 @@ struct DisplayConfigVariableInfo : public DisplayConfigGroupInfo {
             (y_dpi == info.y_dpi) && (fps == info.fps) &&
             (vsync_period_ns == info.vsync_period_ns) && (is_yuv == info.is_yuv) &&
             (smart_panel == info.smart_panel) && (early_ept_timeout == info.early_ept_timeout) &&
-            (avr_step == info.avr_step) && (qsync_min_fps == info.qsync_min_fps) &&
-            (is_oplus_adfr_supported == info.is_oplus_adfr_supported));
+            (avr_step == info.avr_step));
   }
 };
+
+#if defined(__LP64__)
+static_assert(sizeof(DisplayConfigGroupInfo) == 56,
+              "DisplayConfigGroupInfo must preserve the prebuilt SDM ABI");
+static_assert(sizeof(DisplayConfigVariableInfo) == 80,
+              "DisplayConfigVariableInfo must preserve the prebuilt SDM ABI");
+#endif
 
 /*! @brief Event data associated with VSync event.
 

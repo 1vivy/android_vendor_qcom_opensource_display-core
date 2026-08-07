@@ -42,6 +42,7 @@
 #include <bitset>
 #include <core/buffer_sync_handler.h>
 #include <core/core_interface.h>
+#include <core/oplus_adfr_config.h>
 #include <map>
 #include <private/color_params.h>
 #include <queue>
@@ -504,6 +505,7 @@ public:
     return kErrorNotSupported;
   }
   int32_t GetDisplayConfigGroup(DisplayConfigGroupInfo variable_config);
+  DisplayError GetOplusAdfrConfig(uint32_t config_index, OplusAdfrConfig *config);
 
   void LayerStackUpdated() {
     layer_stack_invalid_ = true;
