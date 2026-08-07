@@ -32,6 +32,7 @@
 #define __DISPLAY_BASE_H__
 
 #include <core/display_interface.h>
+#include <core/oplus_adfr_config.h>
 #include <private/abc_feature_fact_intf.h>
 #include <private/color_interface.h>
 #include <private/demuratn_core_uvm_fact_intf.h>
@@ -305,6 +306,7 @@ class DisplayBase : public DisplayInterface, public CompManagerEventHandler {
   virtual DisplayError SetVRRState(bool state) { return kErrorNotSupported; }
   virtual DisplayError NotifyExpectedPresent(uint64_t expected_present_time,
                                              uint32_t frame_interval_ns);
+  DisplayError GetOplusAdfrConfig(uint32_t config_index, OplusAdfrConfig *config);
   virtual DisplayError SetPanelFeatureConfig(int32_t type, void *data) {
     return kErrorNotSupported;
   }

@@ -30,8 +30,10 @@
 #include <utils/debug.h>
 #include <utils/utils.h>
 
+#include <core/oplus_adfr_config.h>
 #include <private/hw_interface.h>
 #ifndef TARGET_HEADLESS
+#include "hw_device_drm.h"
 #include "hw_peripheral_drm.h"
 #include "hw_virtual_drm.h"
 #include "hw_tv_drm.h"
@@ -86,6 +88,31 @@ DisplayError HWInterface::Destroy(HWInterface *intf) {
   }
 
   return kErrorNone;
+}
+
+DisplayError GetOplusAdfrConfig(HWInterface *hw_intf, uint32_t config_index,
+                                OplusAdfrConfig *config) {
+  if (!hw_intf || !config) {
+    return kErrorParameters;
+  }
+
+#ifdef TARGET_HEADLESS
+  return kErrorNotSupported;
+#else
+  return static_cast<HWDeviceDRM *>(hw_intf)->GetOplusAdfrConfig(config_index, config);
+#endif
+}
+
+DisplayError SetOplusAdfrMinFps(HWInterface *hw_intf, uint32_t min_fps) {
+  if (!hw_intf) {
+    return kErrorParameters;
+  }
+
+#ifdef TARGET_HEADLESS
+  return kErrorNotSupported;
+#else
+  return static_cast<HWDeviceDRM *>(hw_intf)->SetOplusAdfrMinFps(min_fps);
+#endif
 }
 
 }  // namespace sdm

@@ -842,6 +842,7 @@ DisplayError HWDeviceDRM::Deinit() {
   delete hw_scale_;
   registry_.Clear();
   display_attributes_ = {};
+  oplus_adfr_configs_ = {};
   drm_mgr_intf_->DestroyAtomicReq(drm_atomic_intf_);
   drm_atomic_intf_ = {};
   drm_mgr_intf_->UnregisterDisplay(&token_);
@@ -981,6 +982,7 @@ void HWDeviceDRM::InitializeConfigs() {
   }
 
   display_attributes_.resize(connector_info_.modes.size());
+  oplus_adfr_configs_.resize(connector_info_.modes.size());
 
   for (uint32_t i = 0; i < connector_info_.modes.size(); i++) {
     PopulateDisplayAttributes(i);
@@ -1068,10 +1070,10 @@ DisplayError HWDeviceDRM::PopulateDisplayAttributes(uint32_t index) {
   display_attributes_[index].is_device_split = (display_attributes_[index].topology_num_split > 1);
   display_attributes_[index].allowed_mode_switch = connector_info_.modes[index].allowed_mode_switch;
   display_attributes_[index].avr_step = connector_info_.modes[index].avr_step_fps;
-  display_attributes_[index].qsync_min_fps = connector_info_.modes[index].qsync_min_fps;
-  display_attributes_[index].is_oplus_adfr_supported =
-      display_attributes_[index].qsync_min_fps > 0 &&
-      IsOplusAdfrMode(display_attributes_[index].fps);
+  OplusAdfrConfig &oplus_adfr_config = oplus_adfr_configs_[index];
+  oplus_adfr_config.qsync_min_fps = connector_info_.modes[index].qsync_min_fps;
+  oplus_adfr_config.supported =
+      oplus_adfr_config.qsync_min_fps > 0 && IsOplusAdfrMode(display_attributes_[index].fps);
   display_attributes_[index].early_ept_timeout = connector_info_.modes[index].early_ept_timeout;
   display_attributes_[index].is_virtual_config = connector_info_.modes[index].is_virtual_config;
   display_attributes_[index].parent_config_index = connector_info_.modes[index].parent_config_index;
@@ -1095,7 +1097,7 @@ DisplayError HWDeviceDRM::PopulateDisplayAttributes(uint32_t index) {
       display_attributes_[index].h_total, display_attributes_[index].clock_khz,
       display_attributes_[index].topology, display_attributes_[index].topology_num_split,
       mixer_attributes_.split_type, display_attributes_[index].avr_step,
-      display_attributes_[index].qsync_min_fps, display_attributes_[index].is_oplus_adfr_supported);
+      oplus_adfr_config.qsync_min_fps, oplus_adfr_config.supported);
 
   return kErrorNone;
 }
@@ -1374,6 +1376,15 @@ DisplayError HWDeviceDRM::GetDisplayAttributes(uint32_t index,
     return kErrorParameters;
   }
   *display_attributes = display_attributes_[index];
+  return kErrorNone;
+}
+
+DisplayError HWDeviceDRM::GetOplusAdfrConfig(uint32_t config_index, OplusAdfrConfig *config) const {
+  if (!config || config_index >= oplus_adfr_configs_.size()) {
+    return kErrorParameters;
+  }
+
+  *config = oplus_adfr_configs_[config_index];
   return kErrorNone;
 }
 

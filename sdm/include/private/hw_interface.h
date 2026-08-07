@@ -195,7 +195,6 @@ class HWInterface {
   virtual uint32_t GetAVRStep(uint32_t config_index) = 0;
   virtual DisplayError NotifyExpectedPresent(uint64_t expected_present_time,
                                              uint32_t frame_interval_ns) = 0;
-  virtual DisplayError SetOplusAdfrMinFps(uint32_t min_fps) = 0;
   virtual bool IsVRRSupported() = 0;
   virtual void DisplayEarlyWakeUp() = 0;
   virtual DisplayError setDriverCommitPath(DriverCommitPath path) = 0;

@@ -36,6 +36,7 @@
 #ifndef __HW_DEVICE_DRM_H__
 #define __HW_DEVICE_DRM_H__
 
+#include <core/oplus_adfr_config.h>
 #include <utils/formats.h>
 #include <private/hw_interface.h>
 #include <drm_interface.h>
@@ -196,7 +197,8 @@ class HWDeviceDRM : public HWInterface {
   virtual uint32_t GetAVRStep(uint32_t config_index) { return 0; }
   virtual DisplayError NotifyExpectedPresent(uint64_t expected_present_time,
                                              uint32_t frame_interval_ns);
-  virtual DisplayError SetOplusAdfrMinFps(uint32_t min_fps);
+  DisplayError GetOplusAdfrConfig(uint32_t config_index, OplusAdfrConfig *config) const;
+  DisplayError SetOplusAdfrMinFps(uint32_t min_fps);
   virtual bool IsVRRSupported() { return false; }
   virtual void DisplayEarlyWakeUp();
   virtual DisplayError setDriverCommitPath(DriverCommitPath path) { return kErrorNotSupported; }
@@ -347,6 +349,7 @@ class HWDeviceDRM : public HWInterface {
   sde_drm::DRMManagerInterface *drm_mgr_intf_ = {};
   sde_drm::DRMAtomicReqInterface *drm_atomic_intf_ = {};
   std::vector<HWDisplayAttributes> display_attributes_ = {};
+  std::vector<OplusAdfrConfig> oplus_adfr_configs_ = {};
   uint32_t current_mode_index_ = 0;
   uint32_t oplus_adfr_min_fps_ = 0;
   uint32_t committed_oplus_adfr_min_fps_ = 0;

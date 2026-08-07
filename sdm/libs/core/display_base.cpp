@@ -5410,9 +5410,13 @@ bool DisplayBase::HasSrcTonemap() {
 DisplayError DisplayBase::NotifyExpectedPresent(uint64_t expected_present_time,
                                                  uint32_t frame_interval_ns) {
   const auto &config = client_ctx_.display_attributes;
-  const bool use_oplus_adfr =
-      config.is_oplus_adfr_supported && config.qsync_min_fps > 0 && config.avr_step == 0 &&
-      qsync_mode_ == kQSyncModeContinuous;
+  uint32_t active_index = 0;
+  OplusAdfrConfig oplus_adfr_config = {};
+  const bool use_oplus_adfr = dpu_core_mux_->GetActiveConfig(&active_index) == kErrorNone &&
+                              GetOplusAdfrConfig(active_index, &oplus_adfr_config) == kErrorNone &&
+                              oplus_adfr_config.IsSupported() &&
+                              oplus_adfr_config.qsync_min_fps <= config.fps &&
+                              config.avr_step == 0 && qsync_mode_ == kQSyncModeContinuous;
   if (use_oplus_adfr) {
     if (frame_interval_ns == 0 || config.fps == 0) {
       return kErrorParameters;
@@ -5421,12 +5425,25 @@ DisplayError DisplayBase::NotifyExpectedPresent(uint64_t expected_present_time,
     constexpr uint64_t kNanosPerSecond = 1000000000ULL;
     const uint64_t rounded_fps =
         (kNanosPerSecond + frame_interval_ns / 2ULL) / frame_interval_ns;
-    const uint32_t min_fps =
-        static_cast<uint32_t>(std::clamp<uint64_t>(rounded_fps, 1ULL, config.fps));
-    return hw_intf_->SetOplusAdfrMinFps(min_fps);
+    const uint32_t min_fps = static_cast<uint32_t>(
+        std::clamp<uint64_t>(rounded_fps, oplus_adfr_config.qsync_min_fps, config.fps));
+    return SetOplusAdfrMinFps(hw_intf_, min_fps);
   }
 
   return hw_intf_->NotifyExpectedPresent(expected_present_time, frame_interval_ns);
+}
+
+DisplayError DisplayBase::GetOplusAdfrConfig(uint32_t config_index, OplusAdfrConfig *config) {
+  return sdm::GetOplusAdfrConfig(hw_intf_, config_index, config);
+}
+
+DisplayError GetOplusAdfrConfig(DisplayInterface *display_intf, uint32_t config_index,
+                                OplusAdfrConfig *config) {
+  if (!display_intf || !config) {
+    return kErrorParameters;
+  }
+
+  return static_cast<DisplayBase *>(display_intf)->GetOplusAdfrConfig(config_index, config);
 }
 
 void DisplayBase::PerformSelfRefresh(uint64_t srEPT) {

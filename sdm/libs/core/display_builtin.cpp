@@ -4859,14 +4859,8 @@ DisplayError DisplayBuiltIn::SetVRRState(bool state) {
 }
 
 bool DisplayBuiltIn::IsOplusAdfrSupported(uint32_t config_index) {
-  DisplayClientContext client_ctx = {};
-  DisplayDeviceContext device_ctx;
-  if (dpu_core_mux_->GetDisplayAttributes(config_index, &device_ctx, &client_ctx) != kErrorNone) {
-    return false;
-  }
-
-  const auto &config = client_ctx.display_attributes;
-  return config.is_oplus_adfr_supported && config.qsync_min_fps > 0;
+  OplusAdfrConfig config = {};
+  return GetOplusAdfrConfig(config_index, &config) == kErrorNone && config.IsSupported();
 }
 
 DisplayError DisplayBuiltIn::SetABCState(bool state) {

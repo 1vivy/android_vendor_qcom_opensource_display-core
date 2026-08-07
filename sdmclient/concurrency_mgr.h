@@ -491,6 +491,7 @@ class ConcurrencyMgr : public SDMDisplaySideBandIntf,
                              SDMTUIEventType event_type) override;
   DisplayError SetContentFps(const std::string &name, int32_t fps) override;
   int GetDisplayConfigGroup(uint64_t display, DisplayConfigGroupInfo variable_config);
+  DisplayError GetOplusAdfrConfig(uint64_t display, uint32_t config_index, OplusAdfrConfig *config);
 
   // SDMDisplayEventHandler
   virtual void DisplayPowerReset(int32_t display);

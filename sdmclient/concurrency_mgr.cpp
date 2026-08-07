@@ -558,6 +558,24 @@ DisplayError ConcurrencyMgr::GetDisplayAttributes(uint64_t display, int32_t inde
   return CallDisplayFunction(display, &SDMDisplay::GetDisplayAttributes, index, attributes);
 }
 
+DisplayError ConcurrencyMgr::GetOplusAdfrConfig(uint64_t display, uint32_t config_index,
+                                                OplusAdfrConfig *config) {
+  if (!config) {
+    return kErrorParameters;
+  }
+
+  return CallDisplayFunction(display, &SDMDisplay::GetOplusAdfrConfig, config_index, config);
+}
+
+DisplayError GetOplusAdfrConfig(SDMDisplaySettingsIntf *settings, uint64_t display,
+                                uint32_t config_index, OplusAdfrConfig *config) {
+  if (!settings || !config) {
+    return kErrorParameters;
+  }
+
+  return static_cast<ConcurrencyMgr *>(settings)->GetOplusAdfrConfig(display, config_index, config);
+}
+
 DisplayError
 ConcurrencyMgr::GetDisplayConfigs(Display display,
                                   std::vector<int32_t> *out_configs) {
